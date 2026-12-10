@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Brújula de Mejoramiento</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="/static/css/styles.css?v=7">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500&family=Lora:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+  /* ── RESET & BASE ─────────────────────────────────────────────────────── */
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --black:#0E0F11;--surface:#16181C;--panel:#1C1F25;--card:#22262E;
+    --border:#2C3140;--border-light:#363C4E;--text:#E8EAF0;--text-muted:#7B8299;
+    --text-dim:#4A5168;--gold:#D4A832;--gold-dim:#8A6B1A;--gold-bg:#1C1608;
+    --purple:#7C6EE8;--purple-dim:#3C3570;--purple-bg:#12101E;
+    --blue:#4A90D9;--blue-dim:#1E3A5E;--blue-bg:#0A1420;
+    --teal:#3AC090;--teal-dim:#1A5040;--teal-bg:#081814;
+    --red:#E85050;--red-dim:#5C1E1E;--red-bg:#180808;
+    --amber:#D4822A;--amber-dim:#5A3410;--amber-bg:#180E04;
+    --radius-sm:6px;--radius-md:10px;--radius-lg:14px;
+  }
+  html,body{height:100%;background:var(--black);color:var(--text);font-family:"DM Sans",sans-serif;font-size:14px;line-height:1.5}
+  .app{display:flex;flex-direction:column;height:100vh;overflow:hidden}
+  .topbar{height:52px;background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 20px;gap:14px;flex-shrink:0;z-index:100}
+  .nav-bar{background:var(--panel);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 16px;height:46px;flex-shrink:0;gap:4px;overflow-x:auto}
+  .main-content{flex:1;overflow-y:auto;padding:20px;background:var(--black)}
+  .brand{display:flex;align-items:center;gap:10px}
+  .compass-mark{width:30px;height:30px;position:relative;flex-shrink:0}
+  .compass-mark svg{width:30px;height:30px}
+  .brand-name{font-family:"Lora",serif;font-size:15px;font-weight:600;color:var(--text);letter-spacing:.03em}
+  .brand-sub{font-size:9px;color:var(--text-dim);letter-spacing:.14em;text-transform:uppercase;display:block;margin-top:-1px}
+  .topbar-actions{margin-left:auto;display:flex;align-items:center;gap:10px}
+  .bell-btn{position:relative;width:32px;height:32px;border-radius:50%;border:1px solid var(--border);background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text-muted);transition:all .2s}
+  .bell-btn:hover{border-color:var(--border-light);color:var(--text)}
+  .bell-badge{position:absolute;top:2px;right:2px;width:14px;height:14px;background:var(--red);border-radius:50%;font-size:8px;font-weight:700;color:#fff;display:flex;align-items:center;justify-content:center;border:1.5px solid var(--surface)}
+  .user-chip{display:flex;align-items:center;gap:8px;padding:4px 10px 4px 4px;border:1px solid var(--border);border-radius:20px;cursor:pointer;transition:border-color .2s}
+  .user-chip:hover{border-color:var(--border-light)}
+  .user-avatar{width:24px;height:24px;border-radius:50%;background:var(--gold-dim);display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;color:var(--gold)}
+  .user-name{font-size:11px;color:var(--text-muted)}
+  .nav-btn{padding:6px 16px;font-size:12px;font-weight:500;letter-spacing:.02em;background:transparent;border:none;color:var(--text-muted);cursor:pointer;border-radius:var(--radius-sm);transition:all .2s;white-space:nowrap;position:relative}
+  .nav-btn:hover{background:var(--card);color:var(--text)}
+  .nav-btn.active{background:var(--card);color:var(--text)}
+  .nav-btn.active::after{content:'';position:absolute;bottom:-1px;left:10px;right:10px;height:2px;background:var(--gold);border-radius:1px}
+  .nav-sep{width:1px;height:20px;background:var(--border);margin:0 4px;flex-shrink:0}
+  .more-btn{margin-left:auto;padding:5px 12px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;border:1px solid var(--border);border-radius:var(--radius-sm);background:transparent;color:var(--text-muted);cursor:pointer;transition:all .2s;flex-shrink:0}
+  .more-btn:hover{border-color:var(--border-light);color:var(--text)}
+  .dropdown-wrap{position:relative}
+  .dropdown{display:none;position:absolute;right:0;top:calc(100% + 8px);background:var(--panel);border:1px solid var(--border);border-radius:var(--radius-lg);min-width:240px;overflow:hidden;z-index:200;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+  .dropdown.open{display:block}
+  .dd-item{padding:10px 14px;display:flex;align-items:center;gap:10px;cursor:pointer;transition:background .15s;border-bottom:1px solid var(--border)}
+  .dd-item:last-child{border-bottom:none}
+  .dd-item:hover{background:var(--card)}
+  .dd-icon{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .dd-text .dt{font-size:13px;font-weight:500;color:var(--text)}
+  .dd-text .ds{font-size:11px;color:var(--text-muted)}
+  .panel{display:none}.panel.active{display:block}
+  .page-title{font-family:"Lora",serif;font-size:20px;font-weight:400;color:var(--text);margin-bottom:4px}
+  .page-sub{font-size:12px;color:var(--text-muted);margin-bottom:20px}
+  .section-label{font-size:10px;font-weight:500;text-transform:uppercase;letter-spacing:.1em;color:var(--text-dim);margin-bottom:8px;margin-top:16px;display:block}
+  .section-label:first-child{margin-top:0}
+  .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+  .form-grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:10px}
+  .form-grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  .field{display:flex;flex-direction:column;gap:5px}
+  .field label{font-size:11px;color:var(--text-muted);letter-spacing:.02em}
+  .field input,.field select,.field textarea{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-sm);padding:8px 11px;font-size:13px;color:var(--text);font-family:"DM Sans",sans-serif;transition:border-color .2s;outline:none;width:100%}
+  .field input:focus,.field textarea:focus{border-color:var(--border-light)}
+  .field input:disabled{background:var(--surface);color:var(--text-dim);cursor:default}
+  .field textarea{height:64px;resize:vertical;line-height:1.5}
+  .field select{cursor:pointer}
+  .req{color:var(--red);margin-left:2px}
+  .field input[type="file"]{padding:6px 8px;font-size:12px;cursor:pointer}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;margin-bottom:12px}
+  .card-header{padding:10px 14px;background:var(--panel);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+  .card-title{font-size:12px;font-weight:500;color:var(--text)}
+  .card-body{padding:14px}
+  .badge{display:inline-flex;align-items:center;padding:2px 9px;border-radius:20px;font-size:10px;font-weight:600;letter-spacing:.03em;white-space:nowrap}
+  .b-radicado{background:var(--card);color:var(--text-muted);border:1px solid var(--border)}
+  .b-ejecucion{background:var(--blue-bg);color:var(--blue);border:1px solid var(--blue-dim)}
+  .b-cerrado{background:var(--teal-bg);color:var(--teal);border:1px solid var(--teal-dim)}
+  .b-evaluado{background:var(--purple-bg);color:var(--purple);border:1px solid var(--purple-dim)}
+  .b-vencido{background:var(--red-bg);color:var(--red);border:1px solid var(--red-dim)}
+  .b-prorrogado{background:var(--amber-bg);color:var(--amber);border:1px solid var(--amber-dim)}
+  .b-tag{background:var(--gold-bg);color:var(--gold);border:1px solid var(--gold-dim);font-size:9px;padding:1px 7px}
+  .btn{padding:8px 18px;border-radius:var(--radius-sm);font-size:12px;font-weight:500;letter-spacing:.03em;cursor:pointer;transition:all .2s;border:1px solid transparent;font-family:"DM Sans",sans-serif}
+  .btn-primary{background:var(--gold-dim);border-color:var(--gold-dim);color:var(--black)}
+  .btn-primary:hover{background:var(--gold);border-color:var(--gold)}
+  .btn-ghost{background:transparent;border-color:var(--border);color:var(--text-muted)}
+  .btn-ghost:hover{border-color:var(--border-light);color:var(--text);background:var(--card)}
+  .btn-teal{background:var(--teal-bg);border-color:var(--teal-dim);color:var(--teal)}
+  .btn-teal:hover{background:var(--teal-dim)}
+  .btn-danger{background:transparent;border-color:var(--red-dim);color:var(--red)}
+  .btn-danger:hover{background:var(--red-bg)}
+  .btn-add{width:100%;padding:9px;background:transparent;border:1px dashed var(--border);border-radius:var(--radius-sm);color:var(--text-muted);cursor:pointer;font-size:12px;font-weight:500;letter-spacing:.04em;transition:all .2s;font-family:"DM Sans",sans-serif;margin-bottom:12px}
+  .btn-add:hover{border-color:var(--border-light);color:var(--text);background:var(--card)}
+  .action-bar{display:flex;justify-content:flex-end;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid var(--border)}
+  .info-box{padding:9px 12px;border-radius:var(--radius-sm);font-size:12px;line-height:1.6;margin-bottom:12px}
+  .ib-blue{background:var(--blue-bg);border:1px solid var(--blue-dim);color:#6BB0E8}
+  .ib-teal{background:var(--teal-bg);border:1px solid var(--teal-dim);color:#5AD4A8}
+  .ib-warn{background:var(--amber-bg);border:1px solid var(--amber-dim);color:#D49A5A}
+  .ib-danger{background:var(--red-bg);border:1px solid var(--red-dim);color:#E88080}
+  .ib-success{background:var(--teal-bg);border:1px solid var(--teal-dim);color:var(--teal)}
+  .ib-gold{background:var(--gold-bg);border:1px solid var(--gold-dim);color:var(--gold)}
+  .hidden{display:none!important}
+  .kpi-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:18px}
+  .kpi{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-md);padding:12px 14px;position:relative;overflow:hidden}
+  .kpi::before{content:'';position:absolute;top:0;left:0;right:0;height:2px}
+  .kpi.kpi-gold::before{background:var(--gold)}.kpi.kpi-red::before{background:var(--red)}
+  .kpi.kpi-amber::before{background:var(--amber)}.kpi.kpi-teal::before{background:var(--teal)}
+  .kpi-n{font-family:"Lora",serif;font-size:28px;font-weight:600;line-height:1;margin-bottom:4px}
+  .kpi-l{font-size:10px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.06em}
+  .hallazgo-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;margin-bottom:14px}
+  .h-header{padding:10px 14px;background:var(--panel);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .h-body{padding:14px}
+  .h-desc{font-size:13px;color:var(--text);line-height:1.7;padding:10px 12px;background:var(--surface);border-left:3px solid var(--purple);border-radius:0 var(--radius-sm) var(--radius-sm) 0;margin-bottom:12px}
+  .h-meta{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .hm-item .hm-l{font-size:10px;color:var(--text-dim);margin-bottom:2px}
+  .hm-item .hm-v{font-size:12px;font-weight:500;color:var(--text)}
+  .accion-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);padding:12px;margin-bottom:10px}
+  .ac-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+  .progress-row{display:flex;align-items:center;gap:8px;margin-bottom:5px}
+  .progress-label{font-size:11px;color:var(--text-muted);min-width:120px}
+  .progress-track{flex:1;height:4px;background:var(--border);border-radius:2px;overflow:hidden}
+  .progress-fill{height:100%;border-radius:2px;background:var(--teal);transition:width .3s}
+  .progress-fill.red{background:var(--red)}.progress-fill.amber{background:var(--amber)}
+  .progress-val{font-size:11px;font-weight:500;min-width:36px;text-align:right}
+  .prorroga-box{background:var(--red-bg);border:1px solid var(--red-dim);border-radius:var(--radius-sm);padding:10px;margin-top:8px}
+  .plan-list{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;margin-bottom:10px}
+  .plan-row{padding:10px 14px;border-bottom:1px solid var(--border);cursor:pointer;display:grid;grid-template-columns:108px 1fr auto;gap:10px;align-items:center;transition:background .15s}
+  .plan-row:hover{background:var(--panel)}.plan-row.sel{background:var(--blue-bg)}
+  .plan-row:last-child{border-bottom:none}
+  .plan-detail{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius-lg);padding:14px;margin-bottom:10px;display:none}
+  .tab-bar{display:flex;border-bottom:1px solid var(--border);margin-bottom:12px}
+  .tab-btn{padding:7px 16px;font-size:12px;font-weight:500;color:var(--text-muted);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;transition:all .2s;background:transparent;border-top:none;border-left:none;border-right:none}
+  .tab-btn.active{color:var(--blue);border-bottom-color:var(--blue)}
+  .tab-content{display:none}.tab-content.active{display:block}
+  .met-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}
+  .met-item{display:flex;align-items:flex-start;gap:8px;padding:8px 10px;border:1px solid var(--border);border-radius:var(--radius-sm);cursor:pointer;font-size:12px;transition:all .15s;background:var(--surface)}
+  .met-item:hover{border-color:var(--border-light);background:var(--card)}
+  .met-item.sel{border-color:var(--teal-dim);background:var(--teal-bg);color:var(--teal)}
+  .met-item input[type=checkbox]{accent-color:var(--teal);flex-shrink:0;margin-top:1px}
+  .result-btns{display:flex;gap:10px;margin-bottom:10px}
+  .rbtn{flex:1;padding:10px;font-size:12px;font-weight:500;border-radius:var(--radius-sm);cursor:pointer;transition:all .2s;font-family:"DM Sans",sans-serif;letter-spacing:.02em}
+  .rbtn-efectivo{background:var(--teal-bg);border:1.5px solid var(--teal-dim);color:var(--teal)}
+  .rbtn-efectivo.active,.rbtn-efectivo:hover{background:var(--teal-dim)}
+  .rbtn-parcial{background:var(--amber-bg);border:1.5px solid var(--amber-dim);color:var(--amber)}
+  .rbtn-parcial.active,.rbtn-parcial:hover{background:var(--amber-dim)}
+  .rbtn-noefectivo{background:var(--red-bg);border:1.5px solid var(--red-dim);color:var(--red)}
+  .rbtn-noefectivo.active,.rbtn-noefectivo:hover{background:var(--red-dim)}
+  .bi-row{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+  .bi-label{font-size:12px;color:var(--text-muted);min-width:140px}
+  .bi-track{flex:1;height:8px;background:var(--border);border-radius:4px;overflow:hidden}
+  .bi-fill{height:100%;border-radius:4px}
+  .bi-val{font-size:12px;font-weight:500;min-width:36px;text-align:right;color:var(--text)}
+  .stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .hist-table{width:100%;border-collapse:collapse;font-size:12px}
+  .hist-table th{padding:8px 12px;text-align:left;font-size:10px;font-weight:500;text-transform:uppercase;letter-spacing:.06em;color:var(--text-dim);background:var(--panel);border-bottom:1px solid var(--border)}
+  .hist-table td{padding:9px 12px;border-bottom:1px solid var(--border);color:var(--text);vertical-align:top}
+  .hist-table tr:hover td{background:var(--panel)}
+  .hist-table tr:last-child td{border-bottom:none}
+  .aprov-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-md);padding:12px;margin-bottom:10px}
+  .ll-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-md);padding:12px;margin-bottom:8px;cursor:pointer;transition:border-color .2s}
+  .ll-card:hover{border-color:var(--border-light)}
+  .statusbar{height:26px;background:var(--surface);border-top:1px solid var(--border);display:flex;align-items:center;padding:0 16px;gap:8px;flex-shrink:0}
+  .status-dot{width:6px;height:6px;border-radius:50%;background:#3AC090}
+  .status-text{font-size:10px;color:var(--text-dim);letter-spacing:.04em}
+  .psb{padding:9px 12px;border-radius:var(--radius-sm);margin-bottom:12px;font-size:12px;line-height:1.5}
+  .ctrs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+  .ctr{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:8px 10px;text-align:center}
+  .ctr-n{font-size:20px;font-weight:500;line-height:1}
+  .ctr-l{font-size:10px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.05em;margin-top:2px}
+  .alert-list-item{display:flex;align-items:flex-start;gap:10px;padding:9px 0;border-bottom:1px solid var(--border)}
+  .alert-list-item:last-child{border-bottom:none}
+  .al-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;margin-top:3px}
+  .al-title{font-size:12px;font-weight:500;color:var(--text)}
+  .al-sub{font-size:11px;color:var(--text-muted);margin-top:1px}
+  .al-tag{font-size:9px;padding:2px 7px;border-radius:4px;font-weight:600;letter-spacing:.03em;white-space:nowrap;margin-left:auto}
+  ::-webkit-scrollbar{width:6px;height:6px}::-webkit-scrollbar-track{background:transparent}
+  ::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+  ::-webkit-scrollbar-thumb:hover{background:var(--border-light)}
+  @media(max-width:700px){.form-grid,.form-grid-3,.form-grid-4{grid-template-columns:1fr}.kpi-strip,.ctrs{grid-template-columns:1fr 1fr}.met-grid{grid-template-columns:1fr}.stat-grid{grid-template-columns:1fr}.result-btns{flex-direction:column}}
+  </style>
+</head>
+<body>
+<div class="app">
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="brand">
+    <div class="compass-mark">
+      <svg viewBox="0 0 30 30" fill="none">
+        <circle cx="15" cy="15" r="13" stroke="#2C3140" stroke-width="1"/>
+        <circle cx="15" cy="15" r="9.5" stroke="#1E2230" stroke-width=".5"/>
+        <line x1="15" y1="2" x2="15" y2="5.5" stroke="#4A5168" stroke-width="1.2"/>
+        <line x1="15" y1="24.5" x2="15" y2="28" stroke="#4A5168" stroke-width="1.2"/>
+        <line x1="2" y1="15" x2="5.5" y2="15" stroke="#4A5168" stroke-width="1.2"/>
+        <line x1="24.5" y1="15" x2="28" y2="15" stroke="#4A5168" stroke-width="1.2"/>
+        <polygon points="15,4 16.3,15 15,13.5 13.7,15" fill="#D4A832"/>
+        <polygon points="15,26 16.3,15 15,16.5 13.7,15" fill="#2C3140"/>
+        <circle cx="15" cy="15" r="2" fill="#D4A832" opacity=".8"/>
+        <circle cx="15" cy="15" r=".8" fill="#0E0F11"/>
+        <text x="12.8" y="10.5" font-family="serif" font-size="4.5" font-weight="700" fill="#D4A832">N</text>
+      </svg>
+    </div>
+    <div>
+      <div class="brand-name">Brújula de Mejoramiento</div>
+      <span class="brand-sub">Sistema de gestión · SGC</span>
+    </div>
+  </div>
+  <div class="topbar-actions">
+    <div class="dropdown-wrap">
+      <button class="bell-btn" onclick="toggleDrop('alert-drop')" title="Alertas">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <div class="bell-badge" id="alertBadge">—</div>
+      </button>
+      <div class="dropdown" id="alert-drop">
+        <div style="padding:8px 12px;font-size:10px;font-weight:500;color:var(--text-dim);text-transform:uppercase;letter-spacing:.08em;border-bottom:1px solid var(--border)">Alertas activas</div>
+        <div style="padding:8px 12px" id="alertas-lista">
+          <div style="font-size:12px;color:var(--text-muted);padding:8px 0">Cargando alertas...</div>
+        </div>
+      </div>
+    </div>
+    <div class="user-chip">
+      <div class="user-avatar">ML</div>
+      <span class="user-name">María López</span>
+    </div>
+  </div>
+</div>
+
+<!-- NAV -->
+<div class="nav-bar">
+  <button class="nav-btn active" id="nb-rad" onclick="showPanel('rad',this)">Radicación</button>
+  <button class="nav-btn" id="nb-seg" onclick="showPanel('seg',this)">Seguimiento / Cierre</button>
+  <button class="nav-btn" id="nb-bus" onclick="showPanel('bus',this)">Búsqueda</button>
+  <button class="nav-btn" id="nb-efe" onclick="showPanel('efe',this)">Efectividad</button>
+  <button class="nav-btn" id="nb-med" onclick="showPanel('med',this)">Medición</button>
+  <div class="nav-sep"></div>
+  <div class="dropdown-wrap" style="margin-left:0">
+    <button class="more-btn" onclick="toggleDrop('more-drop')">+ Más herramientas</button>
+    <div class="dropdown" id="more-drop">
+      <div class="dd-item" onclick="showPanel('inicio',null);closeDrop('more-drop')"><div class="dd-icon" style="background:var(--purple-bg)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#7C6EE8" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg></div><div class="dd-text"><div class="dt">Mi Brújula</div><div class="ds">Panel personal · mis planes</div></div></div>
+      <div class="dd-item" onclick="showPanel('apro',null);closeDrop('more-drop')"><div class="dd-icon" style="background:var(--card)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#7B8299" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg></div><div class="dd-text"><div class="dt">Aprobación de planes</div><div class="ds">Revisar y aprobar planes radicados</div></div></div>
+      <div class="dd-item" onclick="showPanel('ll',null);closeDrop('more-drop')"><div class="dd-icon" style="background:var(--amber-bg)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#D4822A" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></div><div class="dd-text"><div class="dt">Lecciones aprendidas</div><div class="ds">Repositorio de conocimiento</div></div></div>
+      <div class="dd-item" onclick="showPanel('hist',null);closeDrop('more-drop')"><div class="dd-icon" style="background:var(--teal-bg)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#3AC090" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div><div class="dd-text"><div class="dt">Historial de cambios</div><div class="ds">Trazabilidad y auditoría</div></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main-content" id="mainContent">
+
+<!-- RADICACIÓN -->
+<div class="panel active" id="pnl-rad">
+  <div class="page-title">Radicar plan de mejoramiento</div>
+  <div class="page-sub">El ID se genera automáticamente. La información se sincronizará con SharePoint.</div>
+  <div class="info-box ib-blue">Complete todos los campos obligatorios (<span style="color:var(--red)">*</span>) antes de radicar.</div>
+  <span class="section-label">Identificación</span>
+  <div class="form-grid">
+    <div class="field"><label>ID del plan (automático)</label><input id="rad-id-preview" value="PM-2026-XXXX" disabled></div>
+    <div class="field"><label>Fecha de radicación</label><input type="date" id="rad-fecha" disabled></div>
+    <div class="field"><label>Nombre del proceso <span class="req">*</span></label>
+      <select id="rad-proceso"><option value="">-- Seleccione --</option><option>Gestión Humana</option><option>Compras</option><option>Financiero</option><option>Calidad</option><option>Tecnología</option><option>Comercial</option><option>Servicio al Cliente</option><option>Operaciones</option></select></div>
+    <div class="field"><label>Responsable del proceso <span class="req">*</span></label><input id="rad-responsable" placeholder="Nombre completo"></div>
+    <div class="field"><label>Correo del responsable <span class="req">*</span></label><input id="rad-correo" type="email" placeholder="nombre@organizacion.com"></div>
+    <div class="field"><label>Fuente del hallazgo <span class="req">*</span></label>
+      <select id="rad-fuente"><option value="">-- Seleccione --</option><option>Auditoría interna</option><option>Auditoría externa</option><option>Control interno</option><option>Iniciativa de mejora</option><option>Compromiso de área</option><option>Revisión gerencial</option><option>PQRSF</option></select></div>
+  </div>
+  <span class="section-label">Hallazgo y clasificación</span>
+  <div class="field" style="margin-bottom:10px">
+    <label>
+      Descripción del hallazgo <span class="req">*</span>
+    </label>
+    <textarea 
+      id="rad-descripcion" 
+      rows="6"
+      placeholder="Describe la situación como si le estuvieras explicando a alguien que no conoce el proceso:
+        Hallazgo = Contexto + Situación observada + Consecuencia
+        • ¿En qué actividad o momento ocurrió?
+        • ¿Qué pasó exactamente?
+        • ¿Qué problema puede generar esto?"
+    ></textarea>
+
+    <div class="example-box">
+      <strong>Ejemplo:</strong>
+      <p>
+        Durante la recepción de vehículos en taller, se observó que no se estaba diligenciando el formato de inspección, lo que puede ocasionar pérdida de información sobre el estado del vehículo.
+      </p>
+    </div>
+  </div>
+  <div class="form-grid">
+    <div class="field"><label>Tipo de hallazgo <span class="req">*</span></label>
+      <select id="rad-tipo-hallazgo"><option>No conformidad</option><option>Hallazgo</option><option>Oportunidad de mejora</option><option>Observación</option></select></div>
+    <div class="field"><label>Prioridad <span class="req">*</span></label>
+      <div style="display:flex;gap:6px;align-items:center">
+        <select id="rad-prioridad" style="flex:1"><option>Alta</option><option>Media</option><option>Baja</option></select>
+        <button type="button" class="btn btn-ghost" style="font-size:11px;padding:6px 10px;white-space:nowrap;flex-shrink:0"
+          onclick="abrirMatriz()">Matriz de prioridades</button>
+      </div>
+    </div>
+    <div class="field"><label>Tipo de acción <span class="req">*</span></label>
+      <select id="rad-tipo-accion"><option>Correctiva</option><option>Preventiva</option><option>De mejora</option></select></div>
+    <div class="field"><label>¿Requiere análisis de causas? <span class="req">*</span></label>
+      <select id="rad-requiere-ac" onchange="toggleAC(this.value)"><option value="">-- Seleccione --</option><option value="si">Sí</option><option value="no">No</option></select></div>
+  </div>
+  
+  <div id="bloque-ac" class="hidden">
+  <span class="section-label" style="color:var(--blue)">Análisis de causas</span>
+  <div class="info-box ib-blue">
+    Responda el cuestionario para identificar la herramienta adecuada. 
+    El sistema autocompleta la selección y habilita los formatos de descarga.
+  </div>
+
+  <!-- Árbol de decisión -->
+  <div id="ac-arbol" style="margin-bottom:14px">
+
+      <div style="font-size:10px;font-weight:500;text-transform:uppercase;letter-spacing:.08em;
+                  color:var(--text-dim);margin-bottom:8px">Cuestionario guía — árbol de decisión</div>
+
+      <div class="acq-card" id="acq1">
+        <div class="acq-label"><span class="acq-num" id="acqn1">1</span>¿Tienes datos históricos del problema? (frecuencias, conteos, métricas)</div>
+        <div class="acq-opts">
+          <button class="acq-btn" onclick="acResp(1,'si',this)">Sí, tengo datos</button>
+          <button class="acq-btn" onclick="acResp(1,'no',this)">No, es cualitativo</button>
+        </div>
+      </div>
+
+      <div class="acq-card acq-locked" id="acq2">
+        <div class="acq-label"><span class="acq-num" id="acqn2">2</span>¿El problema ha ocurrido varias veces o tiene impacto muy alto?</div>
+        <div class="acq-opts">
+          <button class="acq-btn" onclick="acResp(2,'si',this)">Sí, recurrente o crítico</button>
+          <button class="acq-btn" onclick="acResp(2,'no',this)">No, primera vez / moderado</button>
+        </div>
+      </div>
+
+      <div class="acq-card acq-locked" id="acq3">
+        <div class="acq-label"><span class="acq-num" id="acqn3">3</span>¿Cuántas causas posibles identificas?</div>
+        <div class="acq-opts">
+          <button class="acq-btn" onclick="acResp(3,'una',this)">Probablemente una sola</button>
+          <button class="acq-btn" onclick="acResp(3,'multiples',this)">Múltiples y relacionadas</button>
+          <button class="acq-btn" onclick="acResp(3,'noclaro',this)">No tengo claridad</button>
+        </div>
+      </div>
+
+      <div class="acq-card acq-locked" id="acq4">
+        <div class="acq-label"><span class="acq-num" id="acqn4">4</span>¿El proceso tiene requisitos normativos (ISO, reglamentarios)?</div>
+        <div class="acq-opts">
+          <button class="acq-btn" onclick="acResp(4,'si',this)">Sí, hay norma aplicable</button>
+          <button class="acq-btn" onclick="acResp(4,'no',this)">No, proceso interno</button>
+        </div>
+      </div>
+
+      <!-- Resultado del árbol -->
+      <div id="ac-resultado-box" class="hidden" style="margin-top:12px;background:var(--surface);
+          border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden">
+        <div style="padding:10px 14px;background:var(--panel);border-bottom:1px solid var(--border);
+                    display:flex;align-items:center;justify-content:space-between">
+          <span style="font-size:12px;font-weight:500;color:var(--text)">Herramienta recomendada</span>
+          <button class="btn btn-ghost" style="font-size:11px;padding:3px 10px" onclick="acReiniciar()">Reiniciar árbol</button>
+        </div>
+        <div style="padding:12px 14px">
+          <div id="ac-herr-chip" style="margin-bottom:8px"></div>
+          <div id="ac-herr-just" class="info-box ib-blue" style="margin-bottom:10px"></div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px" id="ac-dl-row"></div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Herramienta seleccionada (se autocompleta) -->
+    <div class="form-grid">
+      <div class="field">
+        <label>Herramienta de análisis <span class="req">*</span></label>
+        <select id="rad-herramienta">
+          <option value="">-- Se completará automáticamente --</option>
+          <option>5 Por qués</option>
+          <option>Ishikawa (6M)</option>
+          <option>Análisis de Pareto</option>
+          <option>FMEA / AMEF</option>
+          <option>8 Disciplinas (8D)</option>
+          <option>Árbol de causas</option>
+          <option>Lluvia de ideas</option>
+        </select>
+      </div>
+    </div>
+
+        <!-- Componente subida AC — reutilizable en ambos paneles -->
+      <div id="ac-subida-box" style="margin-top:12px;background:var(--surface);
+          border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden">
+        <div style="padding:10px 14px;background:var(--panel);border-bottom:1px solid var(--border);
+                    display:flex;align-items:center;justify-content:space-between">
+          <span style="font-size:12px;font-weight:500;color:var(--text)">Análisis de causas diligenciado</span>
+          <span id="ac-subida-estado" class="badge b-radicado">Sin archivo</span>
+        </div>
+        <div style="padding:12px 14px">
+          <div id="ac-subida-info" class="hidden">
+            <!-- Se llena dinámicamente cuando hay AC -->
+          </div>
+          <div id="ac-subida-form">
+            <div class="info-box ib-blue" style="margin-bottom:10px">
+              Descargue el formato, diligéncielo con el análisis de su hallazgo y súbalo aquí.
+              Solo se aceptan archivos PDF o Excel (.xlsx).
+            </div>
+            <div style="display:flex;gap:8px;align-items:center">
+              <input type="file" id="ac-file-input" accept=".pdf,.xlsx"
+                    style="flex:1;background:var(--card);border:1px solid var(--border);
+                            border-radius:var(--radius-sm);padding:6px 8px;
+                            font-size:12px;color:var(--text)">
+              <button class="btn btn-teal" onclick="ejecutarSubidaAC()">Subir AC</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+
+  </div>
+
+  
+
+  <div class="action-bar">
+    <button class="btn btn-ghost" onclick="limpiarRadicacion()">Limpiar</button>
+    <button class="btn btn-primary" onclick="radicarPlan()">Radicar plan →</button>
+  </div>
+</div>
+
+<!-- SEGUIMIENTO -->
+<div class="panel" id="pnl-seg">
+  <div class="page-title">Seguimiento y cierre</div>
+  <div class="page-sub">Cargue un plan por su ID para gestionar sus acciones.</div>
+  <div style="display:flex;gap:8px;margin-bottom:8px">
+    <select id="seg-plan-select" onchange="seleccionarPlanSeg()" style="flex:1;background:var(--card);border:1px solid var(--border);border-radius:var(--radius-sm);padding:8px 11px;color:var(--text);font-size:13px;outline:none">
+      <option value="">— Seleccione un plan de la lista —</option>
+    </select>
+  </div>
+  <div style="display:flex;gap:8px;margin-bottom:14px">
+    <input id="seg-id-input" placeholder="O escriba el ID directamente: PM-2024-0087" style="flex:1;background:var(--card);border:1px solid var(--border);border-radius:var(--radius-sm);padding:8px 11px;color:var(--text);font-size:13px;outline:none">
+    <button class="btn btn-primary" onclick="cargarSeg()">Cargar plan</button>
+  </div>
+  <div id="seg-contenido" class="hidden">
+    <div class="hallazgo-card">
+      <div class="h-header">
+        <div style="display:flex;align-items:center;gap:8px">
+          <span style="font-size:13px;font-weight:500;color:var(--text)">Hallazgo radicado</span>
+          <span class="badge" style="background:var(--purple-bg);color:var(--purple);border:1px solid var(--purple-dim)">No conformidad</span>
+        </div>
+        <button class="btn btn-ghost" style="font-size:11px;padding:3px 10px" id="seg-hall-btn" onclick="toggleHallazgo('seg-hall-body','seg-hall-btn')">Ocultar</button>
+      </div>
+      <div id="seg-hall-body" class="h-body">
+        <div class="h-desc" id="seg-hall-desc">—</div>
+        <div class="h-meta">
+          <div class="hm-item"><div class="hm-l">ID del plan</div><div class="hm-v" id="seg-plan-id">—</div></div>
+          <div class="hm-item"><div class="hm-l">Proceso</div><div class="hm-v" id="seg-hall-proceso">—</div></div>
+          <div class="hm-item"><div class="hm-l">Prioridad</div><div class="hm-v" id="seg-hall-prioridad">—</div></div>
+          <div class="hm-item"><div class="hm-l">Responsable</div><div class="hm-v" id="seg-hall-responsable">—</div></div>
+          <div class="hm-item"><div class="hm-l">Herramienta</div><div class="hm-v" id="seg-hall-herramienta">—</div></div>
+          <div class="hm-item"><div class="hm-l">Fecha radicación</div><div class="hm-v" id="seg-hall-fecha">—</div></div>
+        </div>
+        <div style="margin-top:10px;padding:8px 10px;background:var(--surface);border-radius:var(--radius-sm);font-size:12px">
+          <span style="font-weight:500;color:var(--text)">Causa raíz:</span>
+          <span style="color:var(--text-muted)" id="seg-hall-causa">—</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ① BLOQUE AC — va aquí, después del hallazgo-card -->
+    <div id="seg-ac-box" class="hidden" style="margin-bottom:14px">
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden">
+        <div style="padding:10px 14px;background:var(--panel);border-bottom:1px solid var(--border);
+                    display:flex;align-items:center;justify-content:space-between">
+          <div style="display:flex;align-items:center;gap:8px">
+            <span style="font-size:12px;font-weight:500;color:var(--text)">Análisis de causas</span>
+            <span id="seg-ac-badge" class="badge b-radicado">Sin archivo</span>
+          </div>
+          <button class="btn btn-ghost" style="font-size:11px;padding:3px 10px"
+                  id="seg-ac-toggle" onclick="toggleSeccionAC()">Ver</button>
+        </div>
+        <div id="seg-ac-cuerpo" class="hidden" style="padding:12px 14px">
+
+          <!-- Datos del AC radicado -->
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px;
+                      padding:10px 12px;background:var(--card);border-radius:var(--radius-sm)">
+            <div><div style="font-size:10px;color:var(--text-dim)">Herramienta</div>
+                <div style="font-size:12px;font-weight:500;color:var(--text)" id="seg-ac-herramienta">—</div></div>
+            <div><div style="font-size:10px;color:var(--text-dim)">Causa raíz general</div>
+                <div style="font-size:12px;color:var(--text)" id="seg-ac-causa">—</div></div>
+            <div><div style="font-size:10px;color:var(--text-dim)">Archivo AC</div>
+                <div id="seg-ac-badge-mini" style="font-size:12px;color:var(--text-muted)">Sin archivo</div></div>
+          </div>
+
+          <!-- Causas individuales -->
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+            <span style="font-size:10px;font-weight:500;text-transform:uppercase;
+                        letter-spacing:.08em;color:var(--text-dim)">
+              Causas raíz identificadas
+            </span>
+            <button class="btn btn-ghost" style="font-size:11px;padding:4px 10px"
+                    onclick="agregarCausa()">+ Agregar causa</button>
+          </div>
+          <div id="seg-causas-container" style="margin-bottom:12px"></div>
+
+          <!-- Evidencia del análisis -->
+          <div style="background:var(--card);border:1px solid var(--border);
+                      border-radius:var(--radius-md);padding:10px 12px;margin-bottom:12px">
+            <div style="font-size:11px;font-weight:500;color:var(--text);margin-bottom:8px">
+              Evidencia del análisis realizado
+            </div>
+            <div id="seg-ac-archivo-info" class="hidden" style="margin-bottom:8px"></div>
+            <div id="seg-ac-upload-form">
+              <div style="display:flex;gap:8px;align-items:center">
+                <input type="file" id="seg-ac-file" accept=".pdf,.xlsx"
+                      style="flex:1;background:var(--surface);border:1px solid var(--border);
+                              border-radius:var(--radius-sm);padding:6px 8px;
+                              font-size:12px;color:var(--text)">
+                <button class="btn btn-ghost" style="font-size:11px;padding:6px 10px"
+                        onclick="ejecutarSubidaACseg()">Adjuntar</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Botón guardar Momento 1 -->
+          <div style="display:flex;justify-content:flex-end;padding-top:10px;
+                      border-top:1px solid var(--border)">
+            <button class="btn btn-primary" onclick="guardarMomento1()">
+              Guardar análisis de causas →
+            </button>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <div class="psb ib-warn" id="seg-psb">Sin acciones cerradas. Complete y cierre cada acción para avanzar.</div>
+    <div class="ctrs" id="seg-ctrs">
+      <div class="ctr"><div class="ctr-n">0</div><div class="ctr-l">Total</div></div>
+      <div class="ctr"><div class="ctr-n" style="color:var(--blue)">0</div><div class="ctr-l">En ejecución</div></div>
+      <div class="ctr"><div class="ctr-n" style="color:var(--teal)">0</div><div class="ctr-l">Cerradas</div></div>
+      <div class="ctr"><div class="ctr-n" style="color:var(--amber)">0</div><div class="ctr-l">Prorrogadas</div></div>
+    </div>
+
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+      <span class="section-label" style="margin:0">Acciones del plan</span>
+      <span style="font-size:11px;color:var(--text-dim)">Todas deben cerrarse para cerrar el plan</span>
+    </div>
+
+    <!-- ② BLOQUEO — va aquí, justo antes del acciones-container -->
+    <div id="seg-acciones-bloqueado" class="hidden" style="margin-bottom:12px">
+      <div style="padding:14px 16px;background:var(--surface);border:1px dashed var(--border);
+                  border-radius:var(--radius-lg);text-align:center">
+        <div style="font-size:13px;font-weight:500;color:var(--text-muted);margin-bottom:4px">
+          Acciones bloqueadas
+        </div>
+        <div style="font-size:12px;color:var(--text-dim);margin-bottom:10px">
+          Este plan requiere análisis de causas. Suba el archivo AC para habilitar las acciones.
+        </div>
+        <button class="btn btn-ghost" style="font-size:11px"
+                onclick="toggleSeccionAC();document.getElementById('seg-ac-cuerpo').classList.remove('hidden')">
+          Ir al análisis de causas ↑
+        </button>
+      </div>
+    </div>
+
+    <div id="acciones-container"></div>
+    <button class="btn-add" onclick="agregarAccion()">+ Generar nueva acción</button>
+    <div class="action-bar">
+      <button class="btn btn-ghost" onclick="Toast.info('Guardado automático activado — cada campo se guarda al perder el foco.')">Guardado automático ✓</button>
+      <button class="btn btn-teal" id="btn-cerrar-plan" style="display:none" onclick="cerrarPlan()">Cerrar plan →</button>
+    </div>
+  </div>
+</div>
+
+<!-- BÚSQUEDA -->
+<div class="panel" id="pnl-bus">
+  <div class="page-title">Búsqueda de planes</div>
+  <div class="page-sub">Vista de solo lectura. Use los filtros para encontrar cualquier plan.</div>
+  <div class="form-grid-4" style="margin-bottom:10px">
+    <div class="field"><input id="bq" placeholder="ID, proceso, responsable..." oninput="filtrarBus()" style="background:var(--card);border:1px solid var(--border);border-radius:var(--radius-sm);padding:8px 11px;color:var(--text);font-size:13px;outline:none;width:100%"></div>
+    <div class="field"><select id="bf-e" onchange="filtrarBus()" style="background:var(--card);border:1px solid var(--border);border-radius:var(--radius-sm);padding:8px 11px;color:var(--text);font-size:13px;outline:none;width:100%"><option value="">Todos los estados</option><option>Radicado</option><option>En ejecución</option><option>Cerrado</option><option>Evaluado</option><option>Vencido</option></select></div>
+    <div class="field"><select id="bf-p" onchange="filtrarBus()" style="background:var(--card);border:1px solid var(--border);border-radius:var(--radius-sm);padding:8px 11px;color:var(--text);font-size:13px;outline:none;width:100%"><option value="">Toda prioridad</option><option>Alta</option><option>Media</option><option>Baja</option></select></div>
+    <div class="field"><select id="bf-f" onchange="filtrarBus()" style="background:var(--card);border:1px solid var(--border);border-radius:var(--radius-sm);padding:8px 11px;color:var(--text);font-size:13px;outline:none;width:100%"><option value="">Toda fuente</option><option>Auditoría interna</option><option>Auditoría externa</option><option>Control interno</option><option>Iniciativa de mejora</option></select></div>
+  </div>
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+    <span style="font-size:12px;color:var(--text-muted)" id="bus-count">Cargando...</span>
+  </div>
+  <div class="plan-list" id="plan-lista"></div>
+  <div id="plan-detalle" class="plan-detail"></div>
+  <div style="display:flex;justify-content:flex-end;margin-top:8px;padding-top:8px;border-top:1px solid var(--border)">
+    <button class="btn btn-ghost" style="font-size:11px;padding:5px 11px" onclick="exportarExcel()">Exportar resultados ↗</button>
+  </div>
+</div>
+
+<!-- EFECTIVIDAD -->
+<div class="panel" id="pnl-efe">
+  <div class="page-title">Evaluación de efectividad</div>
+  <div class="page-sub">Módulo exclusivo del área de Calidad. Solo planes con estado Cerrado.</div>
+  <div class="info-box ib-teal">Evalúa si las acciones implementadas resolvieron el hallazgo de raíz.</div>
+  <div style="display:flex;gap:8px;margin-bottom:14px">
+    <input id="ef-plan-id" placeholder="ID del plan cerrado: ej. PM-2024-0072" style="flex:1;background:var(--card);border:1px solid var(--border);border-radius:var(--radius-sm);padding:8px 11px;color:var(--text);font-size:13px;outline:none">
+    <button class="btn btn-teal" onclick="Toast.info('Cargando plan...')">Cargar plan</button>
+  </div>
+  <span class="section-label">Identificación del evaluador</span>
+  <div class="form-grid-3">
+    <div class="field"><label>Evaluador <span class="req">*</span></label><input id="ef-evaluador" placeholder="Nombre del evaluador"></div>
+    <div class="field"><label>Cargo</label><input id="ef-cargo" placeholder="Ej. Coordinador de Calidad"></div>
+    <div class="field"><label>Fecha de evaluación <span class="req">*</span></label><input id="ef-fecha" type="date"></div>
+  </div>
+  <div class="form-grid">
+    <div class="field"><label>Período evaluado</label>
+      <select id="ef-periodo"><option>1 mes después del cierre</option><option>3 meses después del cierre</option><option>6 meses después del cierre</option></select></div>
+    <div class="field"><label>¿Se presentó reincidencia? <span class="req">*</span></label>
+      <select id="ef-reincidencia" onchange="checkRein(this.value)"><option value="">-- Seleccione --</option><option value="no">No — no ha vuelto a presentarse</option><option value="si">Sí — el hallazgo volvió</option><option value="par">Parcialmente — mejoró pero no se eliminó</option></select></div>
+  </div>
+  <div id="rein-warn" class="info-box ib-danger hidden">La reincidencia indica que las acciones no fueron efectivas. Se recomienda generar un nuevo plan con análisis más profundo.</div>
+  <span class="section-label">Métodos de verificación <span class="req">*</span> <span style="font-size:10px;font-weight:400;text-transform:none;letter-spacing:0;color:var(--text-dim)">(mínimo 2)</span></span>
+  <div class="met-grid" id="met-grid"></div>
+  <div style="font-size:12px;color:var(--text-muted);margin-bottom:12px">Métodos seleccionados: <span id="met-count" style="font-weight:500;color:var(--text)">0</span></div>
+  <span class="section-label">Evidencias</span>
+  <div class="form-grid">
+    <div class="field"><label>Descripción detallada <span class="req">*</span></label><textarea id="ef-descripcion" placeholder="Describa el proceso de verificación, datos revisados y conclusiones..."></textarea></div>
+    <div class="field"><label>Resultado del indicador antes vs. después</label><input id="ef-indicador" placeholder="Ej. Pasó de 12% de errores a 0.3%">
+      <label style="margin-top:8px">Archivos de soporte</label><input type="file" multiple accept=".pdf,.docx,.xlsx,.jpg,.png"></div>
+  </div>
+  <span class="section-label">Resultado <span class="req">*</span></span>
+  <div class="result-btns">
+    <button class="rbtn rbtn-efectivo" id="rbtn-ef" onclick="setEfRes('ef')">Las acciones fueron efectivas</button>
+    <button class="rbtn rbtn-parcial" id="rbtn-pa" onclick="setEfRes('pa')">Efectividad parcial</button>
+    <button class="rbtn rbtn-noefectivo" id="rbtn-no" onclick="setEfRes('no')">No fueron efectivas</button>
+  </div>
+  <div id="ef-result-box"></div>
+  <span class="section-label">Lección aprendida</span>
+  <div class="form-grid">
+    <div class="field"><label>Lección aprendida <span class="req">*</span></label><textarea id="ef-leccion" placeholder="¿Qué aprendió la organización? ¿Qué práctica se puede replicar?"></textarea></div>
+    <div class="field">
+      <label>¿Aplica para otros procesos?</label>
+      <select id="ef-aplica"><option>Sí — replicar buenas prácticas</option><option>No — es específica de este proceso</option></select>
+      <label style="margin-top:8px">Procesos donde aplica</label>
+      <input id="ef-procesos" placeholder="Ej. Compras, Tesorería...">
+    </div>
+  </div>
+  <div class="field" style="margin-bottom:12px"><label>Observaciones generales</label><textarea id="ef-obs" placeholder="Riesgo residual, recomendaciones adicionales..."></textarea></div>
+  <div class="action-bar">
+    <button class="btn btn-ghost" onclick="Toast.info('Formulario limpiado.')">Limpiar</button>
+    <button class="btn btn-teal" onclick="guardarEfectividad()">Guardar evaluación →</button>
+  </div>
+</div>
+
+<!-- MEDICIÓN -->
+<div class="panel" id="pnl-med">
+  <div class="page-title">Tablero de medición</div>
+  <div class="page-sub">Indicadores estratégicos — datos en tiempo real desde el backend.</div>
+  <div class="info-box ib-gold">Conectado al servidor FastAPI. Los datos se actualizan desde la base de datos.</div>
+  <div class="kpi-strip">
+    <div class="kpi kpi-gold"><div class="kpi-n" id="kpi-activos">—</div><div class="kpi-l">Planes activos</div></div>
+    <div class="kpi kpi-red"><div class="kpi-n" style="color:var(--red)" id="kpi-vencidos">—</div><div class="kpi-l">Vencidos</div></div>
+    <div class="kpi kpi-teal"><div class="kpi-n" style="color:var(--teal)" id="kpi-efectividad">—</div><div class="kpi-l">Tasa de efectividad</div></div>
+    <div class="kpi kpi-amber"><div class="kpi-n" style="color:var(--amber)" id="kpi-dias-promedio">—</div><div class="kpi-l">Días promedio cierre</div></div>
+  </div>
+  <div class="stat-grid">
+    <div class="card">
+      <div class="card-header"><span class="card-title">Planes por estado</span></div>
+      <div class="card-body">
+        <div class="bi-row"><span class="bi-label">Radicado</span><div class="bi-track"><div class="bi-fill" id="barra-radicado" style="width:16%;background:#4A5168"></div></div><span class="bi-val" id="val-radicado">—</span></div>
+        <div class="bi-row"><span class="bi-label">En ejecución</span><div class="bi-track"><div class="bi-fill" id="barra-en-ejecucion" style="width:33%;background:var(--blue)"></div></div><span class="bi-val" id="val-en-ejecucion">—</span></div>
+        <div class="bi-row"><span class="bi-label">Cerrado</span><div class="bi-track"><div class="bi-fill" id="barra-cerrado" style="width:16%;background:var(--teal)"></div></div><span class="bi-val" id="val-cerrado">—</span></div>
+        <div class="bi-row"><span class="bi-label">Evaluado</span><div class="bi-track"><div class="bi-fill" id="barra-evaluado" style="width:33%;background:var(--purple)"></div></div><span class="bi-val" id="val-evaluado">—</span></div>
+        <div class="bi-row"><span class="bi-label">Vencido</span><div class="bi-track"><div class="bi-fill" id="barra-vencido" style="width:16%;background:var(--red)"></div></div><span class="bi-val" id="val-vencido">—</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><span class="card-title">Planes por prioridad</span></div>
+      <div class="card-body">
+        <div class="bi-row"><span class="bi-label">Alta</span><div class="bi-track"><div class="bi-fill" id="barra-alta" style="background:var(--red)"></div></div><span class="bi-val" id="val-alta">—</span></div>
+        <div class="bi-row"><span class="bi-label">Media</span><div class="bi-track"><div class="bi-fill" id="barra-media" style="background:var(--amber)"></div></div><span class="bi-val" id="val-media">—</span></div>
+        <div class="bi-row"><span class="bi-label">Baja</span><div class="bi-track"><div class="bi-fill" id="barra-baja" style="background:var(--teal)"></div></div><span class="bi-val" id="val-baja">—</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="action-bar">
+    <button class="btn btn-primary" onclick="exportarExcel()">↓ Exportar a Excel</button>
+  </div>
+</div>
+
+<!-- MI BRÚJULA, APROBACIÓN, LECCIONES, HISTORIAL — sin cambios funcionales -->
+<div class="panel" id="pnl-inicio">
+  <div class="page-title">Mi Brújula</div>
+  <div class="page-sub">Panel personal — tus planes activos, pendientes y alertas del día.</div>
+  <div class="kpi-strip">
+    <div class="kpi kpi-gold"><div class="kpi-n">3</div><div class="kpi-l">Mis planes activos</div></div>
+    <div class="kpi kpi-red"><div class="kpi-n" style="color:var(--red)">1</div><div class="kpi-l">Vencidos</div></div>
+    <div class="kpi kpi-amber"><div class="kpi-n" style="color:var(--amber)">2</div><div class="kpi-l">Vencen en 7 días</div></div>
+    <div class="kpi kpi-teal"><div class="kpi-n" style="color:var(--teal)">1</div><div class="kpi-l">Cerrados este mes</div></div>
+  </div>
+  <span class="section-label">Mis planes — pendientes de acción</span>
+  <div class="plan-list">
+    <div class="plan-row" onclick="showPanel('seg',document.getElementById('nb-seg'))">
+      <div><div style="font-size:13px;font-weight:500;color:var(--text)">PM-2024-0087</div><span class="badge b-ejecucion" style="margin-top:4px">En ejecución</span></div>
+      <div><div style="font-size:13px;color:var(--text)">Evaluación de desempeño</div><div style="display:flex;align-items:center;gap:8px;margin-top:4px"><div class="progress-track" style="flex:1"><div class="progress-fill" style="width:50%"></div></div><span style="font-size:11px;color:var(--text-muted)">1/2 acciones</span></div></div>
+      <div style="font-size:12px;color:var(--amber);font-weight:500;text-align:right">Vence 15/01/25</div>
+    </div>
+  </div>
+  <div class="action-bar">
+    <button class="btn btn-primary" onclick="showPanel('rad',document.getElementById('nb-rad'))">+ Radicar nuevo plan</button>
+  </div>
+</div>
+
+<div class="panel" id="pnl-apro">
+  <div class="page-title">Aprobación de planes</div>
+  <div class="page-sub">Planes radicados pendientes de revisión.</div>
+  <div class="info-box ib-warn">1 plan pendiente de aprobación.</div>
+  <div class="aprov-card">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+      <div style="display:flex;align-items:center;gap:8px"><span style="font-size:13px;font-weight:500;color:var(--text)">PM-2024-0003</span><span class="badge b-radicado">Radicado</span></div>
+      <span style="font-size:12px;color:var(--text-muted)">Radicado: 02/01/2024</span>
+    </div>
+    <div style="font-size:12px;color:var(--text-muted);margin-bottom:8px">Gestión Humana · Carlos Mendoza · Auditoría interna</div>
+    <div class="form-grid" style="margin-bottom:8px">
+      <div class="field"><label>Decisión <span class="req">*</span></label>
+        <select onchange="toggleApro(this.value)"><option value="">-- Seleccione --</option><option value="ap">Aprobar</option><option value="aj">Solicitar ajustes</option><option value="re">Rechazar</option></select></div>
+      <div class="field"><label>Observaciones</label><input placeholder="Comentarios de la decisión..."></div>
+    </div>
+    <div id="ajuste-box" class="hidden"><div class="info-box ib-warn">Especifique qué debe corregir el radicador.</div></div>
+    <div class="action-bar" style="margin-top:10px">
+      <button class="btn btn-teal" onclick="Toast.exito('Plan PM-2024-0003 aprobado. El responsable recibirá notificación.')">Aprobar plan →</button>
+    </div>
+  </div>
+</div>
+
+<div class="panel" id="pnl-ll">
+  <div class="page-title">Lecciones aprendidas</div>
+  <div class="page-sub">Repositorio de conocimiento organizacional.</div>
+  <div class="ll-card"><div style="display:flex;align-items:center;gap:8px;margin-bottom:5px"><span style="font-size:13px;font-weight:500;color:var(--text)">Conciliación automática ERP · Financiero</span><span class="badge b-cerrado">Efectivo</span></div><div style="font-size:12px;color:var(--text);line-height:1.6">Configurar conciliación automática en el ERP eliminó completamente las diferencias. Tasa de error: 8.5% → 0.2%.</div></div>
+</div>
+
+<div class="panel" id="pnl-hist">
+  <div class="page-title">Historial de cambios</div>
+  <div class="page-sub">Trazabilidad completa — registro auditable.</div>
+  <div class="info-box ib-teal">Este historial se generará automáticamente con Power Automate cuando SharePoint esté conectado.</div>
+  <div class="card">
+    <div class="card-header"><span class="card-title">Registro de cambios — PM-2024-0087</span></div>
+    <div style="overflow-x:auto"><table class="hist-table"><thead><tr><th>Fecha / Hora</th><th>Usuario</th><th>Campo</th><th>Valor anterior</th><th>Valor nuevo</th></tr></thead><tbody>
+      <tr><td style="color:var(--text-muted)">20/11/24 10:32</td><td>María López</td><td>Estado del plan</td><td style="color:var(--text-muted)">Radicado</td><td style="color:var(--blue)">En ejecución</td></tr>
+      <tr><td style="color:var(--text-muted)">25/11/24 14:15</td><td>Ana Torres</td><td>Fecha promesa · Acción 2</td><td style="color:var(--text-muted)">15/12/2024</td><td style="color:var(--amber)">15/01/2025</td></tr>
+    </tbody></table></div>
+  </div>
+</div>
+
+</div><!-- /main-content -->
+
+<div class="statusbar">
+  <div class="status-dot" id="statusDot"></div>
+  <span class="status-text">Brújula de Mejoramiento · v3.0 · Backend FastAPI conectado</span>
+  <span style="margin-left:auto;font-size:10px;color:var(--text-dim)" id="currentTime"></span>
+</div>
+</div><!-- /app -->
+  <script src="/static/js/api.js?v=7"></script>
+  <script src="/static/js/app.js?v=7"></script>
+</body>
+</html>

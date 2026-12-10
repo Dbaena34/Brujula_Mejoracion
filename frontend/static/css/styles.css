@@ -1,0 +1,97 @@
+.example-box{
+  margin-top:10px;
+  padding:12px;
+  background:#f5f7fa;
+  border-left:4px solid #3b82f6;
+  border-radius:6px;
+  font-size:14px;
+  color:#444;
+}
+
+.example-box strong{
+  display:block;
+  margin-bottom:4px;
+  color:#1e3a8a;
+}
+
+.example-box p{
+  margin:0;
+}
+
+
+/* ── Árbol de decisión AC ─────────────────────────── */
+
+.acq-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 10px 12px;
+  margin-bottom: 8px;
+  transition: opacity .2s;
+}
+
+.acq-locked {
+  opacity: .4;
+  pointer-events: none;
+}
+
+.acq-label {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.acq-num {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.acq-num.done {
+  background: var(--teal-bg);
+  border-color: var(--teal-dim);
+  color: var(--teal);
+}
+
+.acq-opts {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.acq-btn {
+  padding: 6px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: 12px;
+  font-family: "DM Sans", sans-serif;
+  transition: all .15s;
+}
+
+.acq-btn:hover {
+  border-color: var(--border-light);
+  color: var(--text);
+}
+
+.acq-btn.sel {
+  background: var(--teal-bg);
+  border-color: var(--teal-dim);
+  color: var(--teal);
+  font-weight: 500;
+}
